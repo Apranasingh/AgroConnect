@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><title>{{ product.title }} | AgroConnect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .wrap{max-width:820px;margin:20px auto;padding:16px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+    img{max-width:100%;border-radius:10px}
+    .btn{background:#2e7d32;color:#fff;border:none;padding:10px 12px;border-radius:8px;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    {% if product.image_filename %}
+      <img src="{{ url_for('static', filename='uploads/' ~ product.image_filename) }}" alt="image">
+      <br>
+    {% endif %}
+    <h2>{{ product.title }}</h2>
+    <p><strong>₹ {{ '%.2f'|format(product.price) }}</strong> • {{ product.city }}</p>
+    <p>{{ product.description }}</p>
+    {% if session.get('user_id') and session['user_id'] != product.user_id %}
+      <a class="btn" href="{{ url_for('chat', product_id=product.id, other_user_id=product.user_id) }}">Message Seller</a>
+    {% else %}
+      <p><em>You are the seller (or not logged in).</em></p>
+    {% endif %}
+  </div>
+</body>
+</html>

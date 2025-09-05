@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Packages - AgroConnect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">🌱 AgroConnect</div>
+      <ul>
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('about') }}">About</a></li>
+        <li><a href="{{ url_for('packages') }}" class="active">Packages</a></li>
+        <li><a href="{{ url_for('support') }}">Support</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+<li><a href="{{ url_for('community') }}">Community</a></li>
+
+      </ul>
+    </nav>
+  </header>
+
+  <section class="packages-section">
+    <h2>Our Packages</h2>
+    <div class="package-cards">
+      <div class="card">
+        <h3>Basic Plan</h3>
+        <p>₹199/month</p>
+        <ul>
+          <li>Soil Health Reports</li>
+          <li>Weekly Tips</li>
+          <li>Market Rates</li>
+        </ul>
+        <button>Subscribe</button>
+      </div>
+
+      <div class="card">
+        <h3>Smart Farmer Plan</h3>
+        <p>₹499/month</p>
+        <ul>
+          <li>Crop Advisory</li>
+          <li>Weather Forecast</li>
+          <li>1-on-1 Expert Chat</li>
+        </ul>
+        <button>Subscribe</button>
+      </div>
+
+      <div class="card">
+        <h3>Pro Plan</h3>
+        <p>₹999/month</p>
+        <ul>
+          <li>All Smart Plan Features</li>
+          <li>Drone Analysis</li>
+          <li>Monthly Farm Audit</li>
+        </ul>
+        <button>Subscribe</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal Popup for Login/Register -->
+  <div id="authModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Access Required</h2>
+      <p>Please log in to subscribe to a plan.</p>
+      <div class="modal-buttons">
+        <a href="{{ url_for('login') }}" class="modal-btn">Login</a>
+        <a href="{{ url_for('register') }}" class="modal-btn secondary">Register</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById("authModal");
+    const closeBtn = document.querySelector(".close");
+    const subscribeBtns = document.querySelectorAll("button");
+
+    subscribeBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        modal.style.display = "block";
+      });
+    });
+
+    closeBtn.onclick = function () {
+      modal.style.display = "none";
+    }
+
+    window.onclick = function (event) {
+      if (event.target === modal) {
+        modal.style.display = "none";
+      }
+    }
+  </script>
+
+</body>
+</html>

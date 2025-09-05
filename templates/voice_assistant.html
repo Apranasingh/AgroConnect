@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Voice Assistant | AgroConnect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .wrap { max-width: 800px; margin: 30px auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 12px; }
+    .row { margin: 12px 0; }
+    .btn { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; }
+    .btn-primary { background: #22c55e; color: white; }
+    .btn-secondary { background: #0ea5e9; color: white; }
+    textarea { width: 100%; min-height: 90px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    select, input[type=text] { padding: 8px; border:1px solid #cbd5e1; border-radius:8px; width: 100%; }
+    .answer { background:#f0fdf4; border:1px solid #86efac; padding:12px; border-radius:8px; white-space: pre-wrap; }
+    .hint { color:#475569; font-size:14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">🌱 AgroConnect</div>
+      <ul>
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('crop_doctor') }}">Crop Doctor</a></li>
+        <li><a href="{{ url_for('voice_assistant') }}" class="active">Voice Assistant</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <h2>🎤 Multilingual Voice Assistant</h2>
+    <p class="hint">Select language, press <b>Start Listening</b>, speak your question, then press <b>Ask</b>. The assistant will speak back in the same language.</p>
+
+    <div class="row">
+      <label for="lang">Language</label>
+      <select id="lang">
+        {% for code, name in SUPPORTED_LANGUAGES.items() %}
+          <option value="{{ code }}">{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="row">
+      <button id="btnStart" class="btn btn-secondary">🎙️ Start Listening</button>
+      <button id="btnStop" class="btn">⏹ Stop</button>
+    </div>
+
+    <div class="row">
+      <label for="q">Your Question</label>
+      <textarea id="q" placeholder="Speak or type your question here..."></textarea>
+    </div>
+
+    <div class="row">
+      <button id="btnAsk" class="btn btn-primary">🤖 Ask</button>
+    </div>
+
+    <div class="row">
+      <h3>Answer</h3>
+      <div id="answer" class="answer"></div>
+      <div class="row">
+        <button id="btnSpeak" class="btn">🔊 Speak Again</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ---- Speech Recognition (browser)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recog = null;
+
+    const langSelect = document.getElementById('lang');
+    const txt = document.getElementById('q');
+    const ansBox = document.getElementById('answer');
+    const btnStart = document.getElementById('btnStart');
+    const btnStop = document.getElementById('btnStop');
+    const btnAsk = document.getElementById('btnAsk');
+    const btnSpeak = document.getElementById('btnSpeak');
+
+    function startRec() {
+      if (!SpeechRecognition) {
+        alert("Speech recognition not supported in this browser. Use Chrome/Edge.");
+        return;
+      }
+      if (recog) { recog.stop(); recog = null; }
+
+      recog = new SpeechRecognition();
+      // Map ISO-ish app codes to BCP-47 where possible
+      const langMap = {
+        en:'en-US', hi:'hi-IN', bn:'bn-IN', ta:'ta-IN', te:'te-IN', kn:'kn-IN',
+        ml:'ml-IN', gu:'gu-IN', mr:'mr-IN', pa:'pa-IN', or:'or-IN', as:'as-IN', ur:'ur-IN'
+      };
+      recog.lang = langMap[langSelect.value] || 'en-US';
+      recog.interimResults = true;
+      recog.continuous = true;
+
+      recog.onresult = (e) => {
+        let finalText = "";
+        for (let i=0; i<e.results.length; i++) {
+          finalText += e.results[i][0].transcript + " ";
+        }
+        txt.value = finalText.trim();
+      };
+      recog.onerror = (e) => console.log("rec error:", e);
+      recog.onend = () => console.log("rec end");
+      recog.start();
+    }
+
+    function stopRec() {
+      if (recog) { recog.stop(); recog = null; }
+    }
+
+    async function askServer() {
+      const payload = { text: txt.value.trim(), lang: langSelect.value };
+      if (!payload.text) {
+        alert("Please say or type your question.");
+        return;
+      }
+      ansBox.textContent = "Thinking...";
+      try {
+        const res = await fetch("{{ url_for('api_ask') }}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        ansBox.textContent = data.answer || "No answer.";
+        speakOut(data.answer || "", data.lang || langSelect.value);
+      } catch (e) {
+        ansBox.textContent = "Server error. Please try again.";
+      }
+    }
+
+    function speakOut(text, langCode) {
+      if (!window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance(text);
+      // try to set language on utterance (browser picks closest voice)
+      const langMap = {
+        en:'en-US', hi:'hi-IN', bn:'bn-IN', ta:'ta-IN', te:'te-IN', kn:'kn-IN',
+        ml:'ml-IN', gu:'gu-IN', mr:'mr-IN', pa:'pa-IN', or:'or-IN', as:'as-IN', ur:'ur-IN'
+      };
+      u.lang = langMap[langCode] || 'en-US';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }
+
+    btnStart.addEventListener('click', startRec);
+    btnStop.addEventListener('click', stopRec);
+    btnAsk.addEventListener('click', askServer);
+    btnSpeak.addEventListener('click', () => speakOut(ansBox.textContent, langSelect.value));
+  </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <ul class="flashes">
+      {% for message in messages %}
+        <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgroConnect - Register</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f3fdf3;
+      padding: 40px;
+    }
+    .form-container {
+      max-width: 450px;
+      margin: auto;
+      background: white;
+      padding: 35px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+    .form-container h2 {
+      text-align: center;
+      color: #2d7a2d;
+      margin-bottom: 20px;
+    }
+    .form-container label {
+      font-weight: bold;
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 5px;
+    }
+    .form-container input, .form-container select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    .form-container button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background-color: #2d7a2d;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .form-container button:hover {
+      background-color: #256a25;
+    }
+    .form-container p {
+      text-align: center;
+      margin-top: 15px;
+    }
+    .form-container .captcha {
+      display: flex;
+      align-items: center;
+      margin-top: 15px;
+    }
+    .form-container .captcha input[type="checkbox"] {
+      margin-right: 10px;
+      transform: scale(1.2);
+    }
+    .error {
+      color: red;
+      font-size: 14px;
+      margin-top: 5px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>Create Your AgroConnect Account</h2>
+    <form id="registerForm" action="{{ url_for('register') }}" method="POST" onsubmit="return validateForm()">
+      
+      <label for="role">Register as:</label>
+      <select name="role" id="role" required>
+        <option value="">--Select Role--</option>
+        <option value="farmer">Farmer</option>
+        <option value="consumer">Consumer</option>
+        <option value="vendor">Vendor</option> <!-- ✅ New role -->
+      </select>
+
+      <label for="name">Full Name:</label>
+      <input type="text" id="name" name="name" required />
+
+      <label for="email">Email Address:</label>
+      <input type="email" id="email" name="email" required />
+
+      <label for="password">Password:</label>
+      <input type="password" id="password" name="password" required />
+      <small>Password must contain at least 8 characters, 1 uppercase, 1 lowercase, 1 number & 1 special character.</small>
+      <div id="passwordError" class="error">Invalid password format.</div>
+
+      <label for="confirm">Confirm Password:</label>
+      <input type="password" id="confirm" name="confirm" required />
+      <div id="confirmError" class="error">Passwords do not match.</div>
+
+      <div class="captcha">
+        <input type="checkbox" id="captcha" required />
+        <label for="captcha">I am not a robot</label>
+      </div>
+
+      <button type="submit">Register</button>
+    </form>
+    <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+  </div>
+
+  <script>
+    function validateForm() {
+      const password = document.getElementById("password").value;
+      const confirm = document.getElementById("confirm").value;
+      const passwordError = document.getElementById("passwordError");
+      const confirmError = document.getElementById("confirmError");
+
+      const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+
+      passwordError.style.display = "none";
+      confirmError.style.display = "none";
+
+      if (!passwordPattern.test(password)) {
+        passwordError.style.display = "block";
+        return false;
+      }
+
+      if (password !== confirm) {
+        confirmError.style.display = "block";
+        return false;
+      }
+
+      return true;
+    }
+  </script>
+
+</body>
+</html>

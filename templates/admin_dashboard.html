@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #4CAF50;
+      color: white;
+    }
+    img {
+      max-width: 150px;
+    }
+  </style>
+</head>
+<body>
+  <h1>👨‍💼 Welcome, Admin!</h1>
+  <a href="{{ url_for('logout') }}">Logout</a>
+
+  <!-- Users Table -->
+  <h2>Registered Users</h2>
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Role</th>
+    </tr>
+    {% for user in users %}
+    <tr>
+      <td>{{ user.id }}</td>
+      <td>{{ user.name }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.role }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <!-- Crop Issues Table -->
+  <h2>Crop Issues</h2>
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Crop</th>
+      <th>Description</th>
+      <th>Image</th>
+      <th>Disease</th>
+      <th>Cure</th>
+      <th>Submitted By (User ID)</th>
+    </tr>
+    {% for issue in issues %}
+    <tr>
+      <td>{{ issue.id }}</td>
+      <td>{{ issue.crop_type }}</td>
+      <td>{{ issue.description }}</td>
+      <td>
+        {% if issue.image_filename %}
+          <img src="{{ url_for('static', filename='uploads/' + issue.image_filename) }}">
+        {% else %}
+          No Image
+        {% endif %}
+      </td>
+      <td>{{ issue.disease_name if issue.disease_name else 'Unknown' }}</td>
+      <td>{{ issue.cure if issue.cure else 'N/A' }}</td>
+      <td>{{ issue.user_id if issue.user_id else 'Guest' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <!-- Contact Messages Table -->
+  <h2>Contact Messages</h2>
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Message</th>
+    </tr>
+    {% for contact in contacts %}
+    <tr>
+      <td>{{ contact.id }}</td>
+      <td>{{ contact.name }}</td>
+      <td>{{ contact.email }}</td>
+      <td>{{ contact.message }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

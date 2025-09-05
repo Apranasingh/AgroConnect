@@ -1,0 +1,159 @@
+<!-- templates/vendor_new_product.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Product - Vendor Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #2d7a2d;
+      margin-bottom: 25px;
+    }
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .full-width {
+      grid-column: span 2;
+    }
+    label {
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block;
+      color: #333;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: border 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #2d7a2d;
+    }
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    button {
+      grid-column: span 2;
+      padding: 14px;
+      background: #2d7a2d;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #256a25;
+    }
+    .examples {
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #22c55e;
+    }
+    .examples h4 {
+      margin: 0 0 10px 0;
+      color: #256a25;
+    }
+    .examples ul {
+      margin: 0;
+      padding-left: 20px;
+      color: #444;
+    }
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 25px;
+      text-decoration: none;
+      font-weight: 600;
+      color: #2d7a2d;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>➕ Add New Product</h2>
+    <form action="{{ url_for('vendor_new_product') }}" method="POST" enctype="multipart/form-data">
+      
+      <!-- Product Title -->
+      <div>
+        <label>Product Title</label>
+        <input type="text" name="title" placeholder="Eg: John Deere Tractor, Fertilizer Pack" required>
+      </div>
+
+      <!-- Price -->
+      <div>
+        <label>Price (₹)</label>
+        <input type="number" name="price" step="0.01" placeholder="Eg: 500 / 250000" required>
+      </div>
+
+      <!-- City -->
+      <div>
+        <label>City</label>
+        <input type="text" name="city" placeholder="Enter your city" required>
+      </div>
+
+      <!-- Image Upload -->
+      <div>
+        <label>Upload Image</label>
+        <input type="file" name="image" accept="image/*">
+      </div>
+
+      <!-- Description -->
+      <div class="full-width">
+        <label>Description (mention if it’s for SALE or RENT)</label>
+        <textarea name="description" placeholder="Eg: 
+Tractor available for RENT – ₹500/day 
+OR 
+Sprayer Pump for SALE – ₹3,000" required></textarea>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit">✔ Add Product</button>
+    </form>
+
+    <!-- Example Guidance -->
+    <div class="examples">
+      <h4>💡 Example Listings:</h4>
+      <ul>
+        <li>🚜 Tractor available for <b>RENT</b> – ₹500/day</li>
+        <li>🌾 Harvester Machine for <b>RENT</b> – ₹2,000/day</li>
+        <li>🛠 Sprayer Pump for <b>SALE</b> – ₹3,000</li>
+        <li>🌱 Organic Fertilizer for <b>SALE</b> – ₹800/pack</li>
+        <li>🚚 Transport Vehicle for <b>RENT</b> – ₹1,200/day</li>
+      </ul>
+    </div>
+
+    <a href="{{ url_for('vendor_dashboard') }}" class="back-link">⬅ Back to Dashboard</a>
+  </div>
+</body>
+</html>

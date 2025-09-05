@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vendor Products</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>🌾 Farmers' Vendor Zone</h1>
+  <p>Browse farming equipment, vehicles, fertilizers, and more!</p>
+  <hr>
+
+  {% if products %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(200px,1fr));gap:20px;">
+      {% for p in products %}
+        <div style="border:1px solid #ccc;padding:10px;border-radius:8px;">
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.description }}</p>
+          <p><b>Category:</b> {{ p.category }}</p>
+          <p><b>Price:</b> ₹{{ p.price }}</p>
+          {% if p.image_filename %}
+            <img src="{{ url_for('static', filename='uploads/' + p.image_filename) }}" width="150">
+          {% endif %}
+          <p><i>By Vendor ID: {{ p.vendor_id }}</i></p>
+
+          <!-- 🛒 Static Buy Button (no backend call) -->
+          <button style="
+            background:#2d7a2d;
+            color:white;
+            border:none;
+            padding:8px 14px;
+            border-radius:6px;
+            cursor:pointer;
+            margin-top:8px;">
+            🛒 Buy Now
+          </button>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No vendor products yet.</p>
+  {% endif %}
+</body>
+</html>

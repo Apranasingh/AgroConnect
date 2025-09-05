@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Crop Doctor | AgroConnect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .result-box {
+      background: #f0fdf4;
+      border: 1px solid #22c55e;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 8px;
+    }
+    .result-box img {
+      max-width: 200px;
+      display: block;
+      margin-top: 10px;
+      border-radius: 6px;
+    }
+    .ai-warning {
+      background: #fff4e5;
+      border: 1px solid #fbbf24;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      color: #92400e;
+    }
+    .weather-box {
+      background: #e0f2fe;
+      border: 1px solid #38bdf8;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 8px;
+    }
+    .weather-box p {
+      margin: 5px 0;
+    }
+    .flash-messages {
+      margin: 15px 0;
+      padding: 10px;
+      border-radius: 6px;
+      background: #fef9c3;
+      border: 1px solid #facc15;
+      color: #713f12;
+      list-style: none;
+    }
+    form label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    form input[type="text"],
+    form input[type="file"],
+    form textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    form button {
+      margin-top: 15px;
+      background: #16a34a;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    form button:hover {
+      background: #15803d;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav>
+      <div class="logo">🌱 AgroConnect</div>
+      <ul>
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('about') }}">About</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        <li><a href="{{ url_for('crop_doctor') }}" class="active">Crop Doctor</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="form-section">
+      <h2>Submit Your Crop Issue</h2>
+
+      {% if not ai_ready %}
+        <div class="ai-warning">
+         ⚠️ AI diagnosis is currently unavailable: {{ ai_error }}
+        </div>
+      {% endif %}
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <ul class="flash-messages">
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('crop_doctor') }}" method="POST" enctype="multipart/form-data">
+        <label for="crop_type">Crop Type:</label>
+        <input type="text" id="crop_type" name="crop_type" placeholder="e.g. Tomato, Rice" required>
+
+        <label for="description">Description:</label>
+        <textarea id="description" name="description" rows="5" placeholder="Describe the symptoms..." required></textarea>
+
+        <label for="image">Upload Image (optional):</label>
+        <input type="file" id="image" name="image" accept="image/*">
+
+        <label for="city">City (for weather-based advice):</label>
+        <input type="text" name="city" id="city" placeholder="Enter your city" value="{{ city or '' }}">
+
+        <button type="submit">Submit</button>
+      </form>
+
+      {% if last_issue %}
+        <div class="result-box">
+          <h3>🩺 Last Diagnosis Result</h3>
+          <p><strong>Crop:</strong> {{ last_issue.crop_type }}</p>
+          <p><strong>Disease:</strong> {{ last_issue.disease_name or "Unknown" }}</p>
+          <p><strong>Cure:</strong> {{ last_issue.cure or "No cure information available." }}</p>
+          {% if last_issue.image_filename %}
+            <p><strong>Image:</strong></p>
+            <img src="{{ url_for('static', filename='uploads/' ~ last_issue.image_filename) }}" alt="Crop image">
+          {% endif %}
+        </div>
+
+        {% if weather %}
+          <div class="weather-box">
+            <h3>🌦 Weather in {{ weather.city }}</h3>
+            <p>🌡 Temperature: {{ weather.temp }} °C</p>
+            <p>💧 Humidity: {{ weather.humidity }}%</p>
+            <p>🌬 Wind: {{ weather.wind_speed }} m/s</p>
+            <p>📌 Condition: {{ weather.condition }}</p>
+            <p>🌱 Advice: {{ weather.advice }}</p>
+
+            {% if weather.offline %}
+              <p style="color: red; font-weight: bold;">
+                ⚠️ You are offline — showing last saved weather result.
+              </p>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% else %}
+        <p style="margin-top:20px; color:#555;">
+          ℹ️ No crop issues submitted yet. Submit above to get diagnosis and advice.
+        </p>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 AgroConnect. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

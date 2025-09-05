@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><title>Add Product | AgroConnect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    form{max-width:520px;margin:20px auto;display:grid;gap:10px}
+    input,textarea{padding:10px;border:1px solid #cbd5e1;border-radius:8px}
+    .btn{background:#2e7d32;color:#fff;border:none;padding:10px;border-radius:8px}
+  </style>
+</head>
+<body>
+  <h2 style="text-align:center;margin-top:12px">+ List a Product</h2>
+  <form method="post" enctype="multipart/form-data">
+    <input name="title" placeholder="Title (Tomato Grade A)" required>
+    <textarea name="description" rows="4" placeholder="Short details (quantity, quality, etc.)" required></textarea>
+    <input name="price" type="number" step="0.01" placeholder="Price (per kg or lot)" required>
+    <input name="city" placeholder="City (e.g., Nashik)" required>
+    <input type="file" name="image" accept="image/*">
+    <button class="btn" type="submit">Publish</button>
+  </form>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Submitted Crop Issues</title>
+</head>
+<body>
+  <h2>All Crop Issues</h2>
+  {% for issue in issues %}
+    <div style="margin-bottom: 20px;">
+      <strong>Crop:</strong> {{ issue.crop_type }}<br>
+      <strong>Description:</strong> {{ issue.description }}<br>
+      {% if issue.image_filename %}
+        <img src="{{ url_for('static', filename='uploads/' + issue.image_filename) }}" width="200"><br>
+      {% endif %}
+    </div>
+  {% endfor %}
+</body>
+</html>

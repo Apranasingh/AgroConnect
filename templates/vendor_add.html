@@ -1,0 +1,111 @@
+<!-- templates/vendor_add.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Product - Vendor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 40px;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    h2 {
+      text-align: center;
+      color: #2d7a2d;
+      margin-bottom: 25px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 6px;
+      color: #333;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #2d7a2d;
+      box-shadow: 0 0 0 3px rgba(45,122,45,0.2);
+      outline: none;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+    .submit-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #2d7a2d;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .submit-btn:hover {
+      background: #256a25;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>➕ Add New Product</h2>
+    <form method="POST" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>Product Title</label>
+        <input type="text" name="title" placeholder="e.g., John Deere Tractor" required>
+      </div>
+
+      <div class="form-group">
+        <label>Description (include 'Sale' or 'Rent' here)</label>
+        <textarea name="description" placeholder="e.g., Available for Rent – Fully functional, great condition..." required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Price (₹)</label>
+        <input type="number" step="0.01" name="price" placeholder="Enter product price" required>
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <select name="category" required>
+          <option value="Equipment">Equipment</option>
+          <option value="Vehicle">Vehicle</option>
+          <option value="Fertilizer">Fertilizer</option>
+          <option value="Seeds">Seeds</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Upload Product Image</label>
+        <input type="file" name="image" accept="image/*">
+      </div>
+
+      <button type="submit" class="submit-btn">✅ Add Product</button>
+    </form>
+  </div>
+</body>
+</html>

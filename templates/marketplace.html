@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Marketplace | AgroConnect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+    .card{border:1px solid #e2e8f0;border-radius:10px;padding:12px;background:#fff}
+    .card img{max-width:100%;height:160px;object-fit:cover;border-radius:8px}
+    .topbar{display:flex;gap:8px;align-items:center;margin:10px 0}
+    .topbar input{padding:8px;border:1px solid #cbd5e1;border-radius:8px}
+    .btn{background:#2e7d32;color:#fff;border:none;padding:8px 12px;border-radius:8px;text-decoration:none}
+  </style>
+</head>
+<body>
+  <header><h2 style="margin:16px">🛒 Marketplace</h2></header>
+
+  <div class="topbar">
+    <form method="get" action="{{ url_for('marketplace') }}">
+      <input type="text" name="q" placeholder="Search (e.g., tomato, onion)" value="{{ q or '' }}">
+      <input type="text" name="city" placeholder="City (e.g., Nashik)" value="{{ city or '' }}">
+      <button class="btn" type="submit">Search</button>
+      <a class="btn" href="{{ url_for('marketplace_new') }}">+ Add Product</a>
+    </form>
+  </div>
+
+  {% if products %}
+  <div class="grid">
+    {% for p in products %}
+    <div class="card">
+      {% if p.image_filename %}
+        <img src="{{ url_for('static', filename='uploads/' ~ p.image_filename) }}" alt="image">
+      {% endif %}
+      <h3>{{ p.title }}</h3>
+      <p>₹ {{ '%.2f'|format(p.price) }} • {{ p.city }}</p>
+      <p style="color:#475569">{{ p.description[:90] }}{% if p.description|length > 90 %}…{% endif %}</p>
+      <a class="btn" href="{{ url_for('product_detail', product_id=p.id) }}">View</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p style="margin:16px">No products yet. Be the first to list! → <a href="{{ url_for('marketplace_new') }}">Add Product</a></p>
+  {% endif %}
+</body>
+</html>
